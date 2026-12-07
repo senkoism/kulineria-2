@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/app_bottom_nav.dart';
-import '../favorites/favorites_screen.dart';
-import '../home/home_screen.dart';
-import '../notes/notes_screen.dart';
-import '../search/search_screen.dart';
+import '../widgets/app_bottom_nav.dart';
+import 'favorites/favorites_screen.dart';
+import 'home/home_screen.dart';
+import 'notes/notes_screen.dart';
+import 'search/search_screen.dart';
 
 /// Main 4-tab navigation shell hosting Beranda, Cari, Favorit, and Catatan.
 class MainShell extends StatefulWidget {
