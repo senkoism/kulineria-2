@@ -195,8 +195,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       label: const Text(AppStrings.continueWithGoogle),
                     ),
                     const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           AppStrings.hasAccountPrompt,

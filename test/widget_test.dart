@@ -129,6 +129,7 @@ void main() {
 
     expect(find.text(AppStrings.signInTitle), findsOneWidget);
 
+    await tester.ensureVisible(find.text(AppStrings.registerNow));
     await tester.tap(find.text(AppStrings.registerNow));
     await tester.pumpAndSettle();
 
@@ -146,12 +147,16 @@ void main() {
       find.widgetWithText(TextFormField, AppStrings.passwordMinHint),
       'rahasia123',
     );
+    await tester.ensureVisible(find.byType(Checkbox));
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, AppStrings.signUpButton),
+    final signUpButton = find.widgetWithText(
+      FilledButton,
+      AppStrings.signUpButton,
     );
+    await tester.ensureVisible(signUpButton);
+    await tester.tap(signUpButton);
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.homeSubtitle), findsOneWidget);
@@ -160,5 +165,17 @@ void main() {
     expect(find.text(AppStrings.navFavorites), findsOneWidget);
     expect(find.text(AppStrings.navNotes), findsOneWidget);
     expect(find.text('Rendang'), findsWidgets);
+
+    await tester.tap(find.text(AppStrings.navSearch));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.searchTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.navFavorites));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.favoritesEmptyTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.navNotes));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.notesEmptyTitle), findsOneWidget);
   });
 }
