@@ -27,15 +27,26 @@ class KulineriaApp extends StatelessWidget {
 
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider(storage)..init()),
-        ChangeNotifierProvider(create: (_) => AuthProvider(storage)..init()),
         ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => ThemeProvider(storage)..init(),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => AuthProvider(storage)..init(),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
           create: (_) => CulinaryProvider(repo)..loadCatalog(),
         ),
         ChangeNotifierProvider(
+          lazy: false,
           create: (_) => FavoritesProvider(storage)..init(),
         ),
-        ChangeNotifierProvider(create: (_) => NotesProvider(storage)..init()),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => NotesProvider(storage)..init(),
+        ),
       ],
       child: Consumer2<ThemeProvider, AuthProvider>(
         builder: (context, theme, auth, _) {

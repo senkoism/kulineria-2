@@ -125,6 +125,9 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const KulineriaApp());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.signInTitle), findsOneWidget);
@@ -157,6 +160,9 @@ void main() {
     );
     await tester.ensureVisible(signUpButton);
     await tester.tap(signUpButton);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.homeSubtitle), findsOneWidget);
