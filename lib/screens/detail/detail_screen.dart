@@ -14,6 +14,7 @@ import '../../providers/favorites_provider.dart';
 import '../../providers/notes_provider.dart';
 import '../../widgets/culinary_image.dart';
 import '../../widgets/empty_state.dart';
+import 'widgets/detail_info_card.dart';
 
 /// Culinary detail screen showing description, ingredients, origin map link, and quick notes.
 class DetailScreen extends StatefulWidget {
@@ -79,7 +80,9 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final dish = context.watch<CulinaryProvider>().findById(widget.culinaryId);
+    final dish = context.select<CulinaryProvider, Culinary?>(
+      (c) => c.findById(widget.culinaryId),
+    );
 
     if (dish == null) {
       return Scaffold(
@@ -92,10 +95,9 @@ class _DetailScreenState extends State<DetailScreen> {
       );
     }
 
-    final favorites = context.watch<FavoritesProvider>();
-    final notesProvider = context.watch<NotesProvider>();
-    final bool isFav = favorites.isFavorite(dish.id);
-    final dishNotes = notesProvider.notesFor(dish.id);
+    final dishNotes = context.select<NotesProvider, List<dynamic>>(
+      (n) => n.notesFor(dish.id),
+    );
     final formattedReviews = NumberFormat.decimalPattern('id_ID')
         .format(dish.reviewCount);
 
@@ -107,53 +109,57 @@ class _DetailScreenState extends State<DetailScreen> {
             pinned: true,
             leading: Padding(
               padding: const EdgeInsets.all(8),
-              child: CircleAvatar(
-                backgroundColor: palette.surface.withValues(alpha: 0.92),
-                child: IconButton(
-                  icon: Icon(Icons.arrow_back_rounded, color: palette.text),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
+              child: IconButton(
+                style: IconButton.styleFrom(backgroundColor: palette.soft),
+                icon: Icon(Icons.arrow_back_rounded, color: palette.text),
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ),
             actions: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: CircleAvatar(
-                  backgroundColor: palette.surface.withValues(alpha: 0.92),
-                  child: IconButton(
-                    icon: Icon(Icons.share_outlined, color: palette.text),
-                    onPressed: () => _shareDish(dish),
-                  ),
+                child: IconButton(
+                  style: IconButton.styleFrom(backgroundColor: palette.soft),
+                  icon: Icon(Icons.share_outlined, color: palette.text),
+                  onPressed: () => _shareDish(dish),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
-                child: CircleAvatar(
-                  backgroundColor: palette.surface.withValues(alpha: 0.92),
-                  child: IconButton(
-                    icon: Icon(
-                      isFav
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      color: isFav ? palette.alt : palette.text,
-                    ),
-                    onPressed: () async {
-                      final added = await favorites.toggleFavorite(dish.id);
-                      if (!context.mounted) return;
-                      showAppToast(
-                        context,
-                        added
-                            ? AppStrings.favoriteAddedToast
-                            : AppStrings.favoriteRemovedToast,
-                      );
-                    },
-                  ),
+                child: Selector<FavoritesProvider, bool>(
+                  selector: (_, fav) => fav.isFavorite(dish.id),
+                  builder: (context, isFav, _) {
+                    return IconButton(
+                      style: IconButton.styleFrom(
+                        backgroundColor: isFav ? palette.pill : palette.soft,
+                      ),
+                      icon: Icon(
+                        isFav
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: isFav ? palette.hi : palette.muted,
+                      ),
+                      onPressed: () async {
+                        final added = await context
+                            .read<FavoritesProvider>()
+                            .toggleFavorite(dish.id);
+                        if (!context.mounted) return;
+                        showAppToast(
+                          context,
+                          added
+                              ? AppStrings.favoriteAddedToast
+                              : AppStrings.favoriteRemovedToast,
+                        );
+                      },
+                    );
+                  },
                 ),
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: CulinaryImage(
                 imagePath: dish.image,
+                cacheWidth: 960,
                 fit: BoxFit.cover,
               ),
             ),
@@ -233,7 +239,6 @@ class _DetailScreenState extends State<DetailScreen> {
                         borderRadius: BorderRadius.circular(
                           AppTheme.radiusPill,
                         ),
-                        border: Border.all(color: palette.line),
                       ),
                       child: Text(
                         tag,
@@ -255,7 +260,8 @@ class _DetailScreenState extends State<DetailScreen> {
                   style: textTheme.titleLarge,
                 ),
                 const SizedBox(height: 10),
-                Card(
+                AppTheme.cardContainer(
+                  context: context,
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
@@ -290,7 +296,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _InfoCard(
+                      child: DetailInfoCard(
                         icon: Icons.category_outlined,
                         label: AppStrings.categoryLabel,
                         value: dish.category,
@@ -298,7 +304,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _InfoCard(
+                      child: DetailInfoCard(
                         icon: Icons.public_rounded,
                         label: AppStrings.islandLabel,
                         value: dish.island,
@@ -307,7 +313,8 @@ class _DetailScreenState extends State<DetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Card(
+                AppTheme.cardContainer(
+                  context: context,
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Row(
@@ -385,7 +392,8 @@ class _DetailScreenState extends State<DetailScreen> {
                   ...dishNotes.map((note) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: Card(
+                      child: AppTheme.cardContainer(
+                        context: context,
                         child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Column(
@@ -409,45 +417,6 @@ class _DetailScreenState extends State<DetailScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 20, color: palette.alt),
-            const SizedBox(height: 8),
-            Text(label, style: textTheme.bodySmall),
-            const SizedBox(height: 2),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.titleSmall,
-            ),
-          ],
-        ),
       ),
     );
   }

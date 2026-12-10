@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,6 +7,7 @@ import '../../core/constants/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_toast.dart';
+import '../../models/culinary.dart';
 import '../../providers/culinary_provider.dart';
 import '../../providers/favorites_provider.dart';
 import '../../widgets/category_chip.dart';
@@ -13,7 +16,7 @@ import '../../widgets/empty_state.dart';
 import '../detail/detail_screen.dart';
 import 'filter_sheet.dart';
 
-/// Search screen ("Cari Kuliner") supporting keyword search, category & region filters.
+/// Search screen ("Cari Kuliner") with 250 ms debounced keyword search & filters.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -23,6 +26,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   late final TextEditingController _controller;
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -34,11 +38,22 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  void _setQuery(String value) {
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      context.read<CulinaryProvider>().setSearchQuery(value);
+    });
+    setState(() {});
+  }
+
+  void _setQueryImmediate(String value) {
+    _debounce?.cancel();
     _controller.text = value;
     _controller.selection = TextSelection.collapsed(offset: value.length);
     context.read<CulinaryProvider>().setSearchQuery(value);
@@ -59,12 +74,28 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final catalog = context.watch<CulinaryProvider>();
-    final favorites = context.watch<FavoritesProvider>();
-    final results = catalog.searchResults;
 
-    final String countText = catalog.searchQuery.trim().isNotEmpty
-        ? AppStrings.searchResultFor(results.length, catalog.searchQuery.trim())
+    final results = context.select<CulinaryProvider, List<Culinary>>(
+      (c) => c.searchResults,
+    );
+    final query = context.select<CulinaryProvider, String>(
+      (c) => c.searchQuery,
+    );
+    final selectedCategory = context.select<CulinaryProvider, String>(
+      (c) => c.selectedCategory,
+    );
+    final selectedIsland = context.select<CulinaryProvider, String>(
+      (c) => c.selectedIsland,
+    );
+    final hasActiveFilters = context.select<CulinaryProvider, bool>(
+      (c) => c.hasActiveFilters,
+    );
+    final sortBy = context.select<CulinaryProvider, CulinarySort>(
+      (c) => c.sortBy,
+    );
+
+    final String countText = query.trim().isNotEmpty
+        ? AppStrings.searchResultFor(results.length, query.trim())
         : AppStrings.searchResultAll(results.length);
 
     return SafeArea(
@@ -93,16 +124,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   icon: Icon(
                     Icons.tune_rounded,
                     size: 18,
-                    color: catalog.hasActiveFilters
-                        ? palette.alt
-                        : palette.text,
+                    color: hasActiveFilters ? palette.alt : palette.text,
                   ),
                   label: Text(
                     AppStrings.filterButton,
                     style: textTheme.labelLarge?.copyWith(
-                      color: catalog.hasActiveFilters
-                          ? palette.alt
-                          : palette.text,
+                      color: hasActiveFilters ? palette.alt : palette.text,
                     ),
                   ),
                 ),
@@ -113,14 +140,26 @@ class _SearchScreenState extends State<SearchScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: TextField(
               controller: _controller,
-              onChanged: catalog.setSearchQuery,
+              onChanged: _onSearchChanged,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: AppStrings.searchInputHint,
                 prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: catalog.searchQuery.isNotEmpty
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+                  borderSide: BorderSide(color: palette.hi, width: 1.5),
+                ),
+                suffixIcon: _controller.text.isNotEmpty
                     ? IconButton(
-                        onPressed: () => _setQuery(''),
+                        onPressed: () => _setQueryImmediate(''),
                         icon: const Icon(Icons.close_rounded),
                       )
                     : null,
@@ -139,8 +178,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 final cat = AppStrings.categories[index];
                 return CategoryChip(
                   label: cat,
-                  selected: catalog.selectedCategory == cat,
-                  onTap: () => catalog.setSelectedCategory(cat),
+                  selected: selectedCategory == cat,
+                  onTap: () =>
+                      context.read<CulinaryProvider>().setSelectedCategory(cat),
                 );
               },
             ),
@@ -157,13 +197,15 @@ class _SearchScreenState extends State<SearchScreen> {
                 final island = AppStrings.islands[index];
                 return CategoryChip(
                   label: island,
-                  selected: catalog.selectedIsland == island,
-                  onTap: () => catalog.setSelectedIsland(island),
+                  selected: selectedIsland == island,
+                  onTap: () => context
+                      .read<CulinaryProvider>()
+                      .setSelectedIsland(island),
                 );
               },
             ),
           ),
-          if (catalog.searchQuery.trim().isEmpty) ...[
+          if (query.trim().isEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
               child: Text(
@@ -183,11 +225,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   return ActionChip(
                     label: Text(term),
                     backgroundColor: palette.soft,
-                    side: BorderSide(color: palette.line),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-                    ),
-                    onPressed: () => _setQuery(term),
+                    side: BorderSide.none,
+                    shape: const StadiumBorder(),
+                    onPressed: () => _setQueryImmediate(term),
                   );
                 },
               ),
@@ -207,8 +247,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
                 PopupMenuButton<CulinarySort>(
-                  initialValue: catalog.sortBy,
-                  onSelected: catalog.setSortBy,
+                  initialValue: sortBy,
+                  onSelected: context.read<CulinaryProvider>().setSortBy,
                   itemBuilder: (context) => const [
                     PopupMenuItem(
                       value: CulinarySort.relevance,
@@ -234,7 +274,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         Icon(Icons.sort_rounded, size: 18, color: palette.hi),
                         const SizedBox(width: 4),
                         Text(
-                          _sortLabel(catalog.sortBy),
+                          _sortLabel(sortBy),
                           style: textTheme.labelLarge?.copyWith(
                             color: palette.hi,
                           ),
@@ -254,8 +294,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     message: AppStrings.searchEmptyMessage,
                     actionLabel: AppStrings.resetFilter,
                     onAction: () {
-                      _setQuery('');
-                      catalog.resetSearchAndFilters();
+                      _setQueryImmediate('');
+                      context.read<CulinaryProvider>().resetSearchAndFilters();
                     },
                   )
                 : ListView.separated(
@@ -265,8 +305,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     itemBuilder: (context, index) {
                       final dish = results[index];
                       return CulinaryListTile(
+                        key: ValueKey(dish.id),
                         culinary: dish,
-                        isFavorite: favorites.isFavorite(dish.id),
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
@@ -275,7 +315,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           );
                         },
                         onToggleFavorite: () async {
-                          final added = await favorites.toggleFavorite(dish.id);
+                          final added = await context
+                              .read<FavoritesProvider>()
+                              .toggleFavorite(dish.id);
                           if (!context.mounted) return;
                           showAppToast(
                             context,

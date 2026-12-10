@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../models/culinary.dart';
+import '../providers/favorites_provider.dart';
 import 'culinary_image.dart';
 
 /// Grid card displaying photo, category badge, favorite toggle, name, and origin.
@@ -10,13 +12,11 @@ class CulinaryCard extends StatelessWidget {
   const CulinaryCard({
     super.key,
     required this.culinary,
-    required this.isFavorite,
     required this.onTap,
     required this.onToggleFavorite,
   });
 
   final Culinary culinary;
-  final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onToggleFavorite;
 
@@ -25,8 +25,8 @@ class CulinaryCard extends StatelessWidget {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return AppTheme.cardContainer(
+      context: context,
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -37,7 +37,7 @@ class CulinaryCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CulinaryImage(imagePath: culinary.image),
+                  CulinaryImage(imagePath: culinary.image, cacheWidth: 480),
                   Positioned(
                     top: 8,
                     left: 8,
@@ -65,9 +65,14 @@ class CulinaryCard extends StatelessWidget {
                   Positioned(
                     top: 6,
                     right: 6,
-                    child: _FavoriteCircleButton(
-                      isFavorite: isFavorite,
-                      onTap: onToggleFavorite,
+                    child: Selector<FavoritesProvider, bool>(
+                      selector: (_, fav) => fav.isFavorite(culinary.id),
+                      builder: (context, isFavorite, _) {
+                        return _FavoriteCircleButton(
+                          isFavorite: isFavorite,
+                          onTap: onToggleFavorite,
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -159,7 +164,7 @@ class _FavoriteCircleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     return Material(
-      color: palette.surface.withValues(alpha: 0.92),
+      color: isFavorite ? palette.pill : palette.soft,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
@@ -169,7 +174,7 @@ class _FavoriteCircleButton extends StatelessWidget {
           child: Icon(
             isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             size: 18,
-            color: isFavorite ? palette.alt : palette.muted,
+            color: isFavorite ? palette.hi : palette.muted,
           ),
         ),
       ),

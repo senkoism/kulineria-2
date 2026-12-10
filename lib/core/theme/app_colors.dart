@@ -62,6 +62,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.pill,
     required this.onPill,
     required this.cardShadows,
+    required this.accentGlow,
     required this.danger,
     required this.onDanger,
     required this.star,
@@ -82,6 +83,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color pill;
   final Color onPill;
   final List<BoxShadow> cardShadows;
+  final BoxShadow accentGlow;
   final Color danger;
   final Color onDanger;
   final Color star;
@@ -114,6 +116,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
         spreadRadius: -14,
       ),
     ],
+    accentGlow: BoxShadow(
+      color: Color(0xBFDE602A),
+      offset: Offset(0, 6),
+      blurRadius: 22,
+      spreadRadius: -6,
+    ),
     danger: AppColors.dangerLight,
     onDanger: AppColors.white,
     star: AppColors.starGold,
@@ -147,6 +155,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
         spreadRadius: -14,
       ),
     ],
+    accentGlow: BoxShadow(
+      color: Color(0xBFFFb38A),
+      offset: Offset(0, 6),
+      blurRadius: 22,
+      spreadRadius: -6,
+    ),
     danger: AppColors.dangerDark,
     onDanger: AppColors.black,
     star: AppColors.apricot,
@@ -169,6 +183,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? pill,
     Color? onPill,
     List<BoxShadow>? cardShadows,
+    BoxShadow? accentGlow,
     Color? danger,
     Color? onDanger,
     Color? star,
@@ -189,6 +204,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       pill: pill ?? this.pill,
       onPill: onPill ?? this.onPill,
       cardShadows: cardShadows ?? this.cardShadows,
+      accentGlow: accentGlow ?? this.accentGlow,
       danger: danger ?? this.danger,
       onDanger: onDanger ?? this.onDanger,
       star: star ?? this.star,
@@ -214,6 +230,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       pill: Color.lerp(pill, other.pill, t)!,
       onPill: Color.lerp(onPill, other.onPill, t)!,
       cardShadows: BoxShadow.lerpList(cardShadows, other.cardShadows, t)!,
+      accentGlow: BoxShadow.lerp(accentGlow, other.accentGlow, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       onDanger: Color.lerp(onDanger, other.onDanger, t)!,
       star: Color.lerp(star, other.star, t)!,

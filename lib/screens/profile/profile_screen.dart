@@ -116,7 +116,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Card(
+                AppTheme.cardContainer(
+                  context: context,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(

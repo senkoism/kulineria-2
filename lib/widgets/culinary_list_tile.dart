@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../models/culinary.dart';
+import '../providers/favorites_provider.dart';
 import 'culinary_image.dart';
 
 /// Horizontal row card used on Search and Favorites screens.
@@ -10,13 +12,11 @@ class CulinaryListTile extends StatelessWidget {
   const CulinaryListTile({
     super.key,
     required this.culinary,
-    required this.isFavorite,
     required this.onTap,
     required this.onToggleFavorite,
   });
 
   final Culinary culinary;
-  final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onToggleFavorite;
 
@@ -28,8 +28,8 @@ class CulinaryListTile extends StatelessWidget {
         ? culinary.characteristics.first
         : culinary.category;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return AppTheme.cardContainer(
+      context: context,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -119,15 +119,23 @@ class CulinaryListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: onToggleFavorite,
-                icon: Icon(
-                  isFavorite
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: isFavorite ? palette.alt : palette.muted,
-                ),
-                tooltip: isFavorite ? 'Hapus favorit' : 'Simpan favorit',
+              Selector<FavoritesProvider, bool>(
+                selector: (_, fav) => fav.isFavorite(culinary.id),
+                builder: (context, isFavorite, _) {
+                  return IconButton(
+                    onPressed: onToggleFavorite,
+                    style: IconButton.styleFrom(
+                      backgroundColor: isFavorite ? palette.pill : palette.soft,
+                    ),
+                    icon: Icon(
+                      isFavorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: isFavorite ? palette.hi : palette.muted,
+                    ),
+                    tooltip: isFavorite ? 'Hapus favorit' : 'Simpan favorit',
+                  );
+                },
               ),
             ],
           ),

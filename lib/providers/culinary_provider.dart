@@ -118,18 +118,25 @@ class CulinaryProvider extends ChangeNotifier {
   }
 
   void applyFilters({required String category, required String island}) {
+    if (_selectedCategory == category && _selectedIsland == island) return;
     _selectedCategory = category;
     _selectedIsland = island;
     notifyListeners();
   }
 
   void resetFilters() {
+    if (!hasActiveFilters) return;
     _selectedCategory = AppStrings.all;
     _selectedIsland = AppStrings.all;
     notifyListeners();
   }
 
   void resetSearchAndFilters() {
+    if (_searchQuery.isEmpty &&
+        !hasActiveFilters &&
+        _sortBy == CulinarySort.relevance) {
+      return;
+    }
     _searchQuery = '';
     _selectedCategory = AppStrings.all;
     _selectedIsland = AppStrings.all;

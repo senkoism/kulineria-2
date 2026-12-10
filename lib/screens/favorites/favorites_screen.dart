@@ -127,12 +127,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               decoration: BoxDecoration(
                 color: palette.soft,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                border: Border(
-                  left: BorderSide(color: palette.hi, width: 4),
-                  top: BorderSide(color: palette.line),
-                  right: BorderSide(color: palette.line),
-                  bottom: BorderSide(color: palette.line),
-                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,8 +158,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     itemBuilder: (context, index) {
                       final dish = filtered[index];
                       return CulinaryListTile(
+                        key: ValueKey(dish.id),
                         culinary: dish,
-                        isFavorite: true,
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(

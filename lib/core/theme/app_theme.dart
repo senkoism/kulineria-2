@@ -22,6 +22,17 @@ class AppTheme {
     );
   }
 
+  static Widget cardContainer({
+    required BuildContext context,
+    required Widget child,
+  }) {
+    return Container(
+      decoration: cardDecoration(context),
+      clipBehavior: Clip.antiAlias,
+      child: Material(type: MaterialType.transparency, child: child),
+    );
+  }
+
   static ThemeData light() => _build(Brightness.light, AppPalette.light);
 
   static ThemeData dark() => _build(Brightness.dark, AppPalette.dark);
@@ -141,38 +152,40 @@ class AppTheme {
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: isDark ? p.hi : p.alt,
-          foregroundColor: isDark ? p.onHi : p.onAlt,
-          shadowColor: p.alt.withValues(alpha: 0.75),
-          minimumSize: const Size(0, 44),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: const StadiumBorder(),
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
-        ).copyWith(
-          elevation: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) return 0;
-            return 8;
-          }),
-        ),
+        style:
+            FilledButton.styleFrom(
+              backgroundColor: isDark ? p.hi : p.alt,
+              foregroundColor: isDark ? p.onHi : p.onAlt,
+              shadowColor: p.alt.withValues(alpha: 0.75),
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: const StadiumBorder(),
+              textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+            ).copyWith(
+              elevation: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.disabled)) return 0;
+                return 8;
+              }),
+            ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: p.text,
-          side: BorderSide.none,
-          minimumSize: const Size(0, 44),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: const StadiumBorder(),
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
-        ).copyWith(
-          backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.pressed) ||
-                states.contains(WidgetState.hovered)) {
-              return Color.lerp(p.soft, p.text, 0.05);
-            }
-            return p.soft;
-          }),
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              foregroundColor: p.text,
+              side: BorderSide.none,
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: const StadiumBorder(),
+              textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+            ).copyWith(
+              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.pressed) ||
+                    states.contains(WidgetState.hovered)) {
+                  return Color.lerp(p.soft, p.text, 0.05);
+                }
+                return p.soft;
+              }),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(

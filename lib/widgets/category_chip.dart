@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
-import '../core/theme/app_theme.dart';
 
 /// Pill-shaped selectable chip styled after the Kulineria UI Kit.
 class CategoryChip extends StatelessWidget {
@@ -26,14 +25,11 @@ class CategoryChip extends StatelessWidget {
     final Color activeFg = isDark ? palette.onHi : palette.onAlt;
 
     return Material(
-      color: selected ? activeBg : palette.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-        side: BorderSide(color: selected ? activeBg : palette.line, width: 1.5),
-      ),
+      color: selected ? activeBg : palette.soft,
+      shape: const StadiumBorder(),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+        customBorder: const StadiumBorder(),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(
