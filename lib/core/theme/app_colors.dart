@@ -24,6 +24,14 @@ class AppColors {
   static const Color lightMuted = Color(0xFF6B5444);
   static const Color lightLine = Color(0x3D724319);
   static const Color lightFlameTint = Color(0x1ADE602A);
+  static const Color lightPill = Color(0x24724319);
+  static const Color darkPill = Color(0x38DE602A);
+
+  // Shadow colors
+  static const Color lightShadowSm = Color(0x142B1B10);
+  static const Color lightShadowLg = Color(0x73724319);
+  static const Color darkShadowSm = Color(0x99000000);
+  static const Color darkShadowLg = Color(0xE6000000);
 
   // Semantic colors
   static const Color dangerLight = Color(0xFFB3261E);
@@ -51,6 +59,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.onAlt,
     required this.navPill,
     required this.navActive,
+    required this.pill,
+    required this.onPill,
+    required this.cardShadows,
     required this.danger,
     required this.onDanger,
     required this.star,
@@ -68,6 +79,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color onAlt;
   final Color navPill;
   final Color navActive;
+  final Color pill;
+  final Color onPill;
+  final List<BoxShadow> cardShadows;
   final Color danger;
   final Color onDanger;
   final Color star;
@@ -85,6 +99,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAlt: AppColors.white,
     navPill: AppColors.lightFlameTint,
     navActive: AppColors.flame,
+    pill: AppColors.lightPill,
+    onPill: AppColors.walnut,
+    cardShadows: [
+      BoxShadow(
+        color: AppColors.lightShadowSm,
+        offset: Offset(0, 1),
+        blurRadius: 2,
+      ),
+      BoxShadow(
+        color: AppColors.lightShadowLg,
+        offset: Offset(0, 10),
+        blurRadius: 26,
+        spreadRadius: -14,
+      ),
+    ],
     danger: AppColors.dangerLight,
     onDanger: AppColors.white,
     star: AppColors.starGold,
@@ -103,6 +132,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAlt: AppColors.black,
     navPill: AppColors.darkSoft,
     navActive: AppColors.flame,
+    pill: AppColors.darkPill,
+    onPill: AppColors.apricot,
+    cardShadows: [
+      BoxShadow(
+        color: AppColors.darkShadowSm,
+        offset: Offset(0, 1),
+        blurRadius: 2,
+      ),
+      BoxShadow(
+        color: AppColors.darkShadowLg,
+        offset: Offset(0, 10),
+        blurRadius: 26,
+        spreadRadius: -14,
+      ),
+    ],
     danger: AppColors.dangerDark,
     onDanger: AppColors.black,
     star: AppColors.apricot,
@@ -122,6 +166,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? onAlt,
     Color? navPill,
     Color? navActive,
+    Color? pill,
+    Color? onPill,
+    List<BoxShadow>? cardShadows,
     Color? danger,
     Color? onDanger,
     Color? star,
@@ -139,6 +186,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
       onAlt: onAlt ?? this.onAlt,
       navPill: navPill ?? this.navPill,
       navActive: navActive ?? this.navActive,
+      pill: pill ?? this.pill,
+      onPill: onPill ?? this.onPill,
+      cardShadows: cardShadows ?? this.cardShadows,
       danger: danger ?? this.danger,
       onDanger: onDanger ?? this.onDanger,
       star: star ?? this.star,
@@ -161,6 +211,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
       onAlt: Color.lerp(onAlt, other.onAlt, t)!,
       navPill: Color.lerp(navPill, other.navPill, t)!,
       navActive: Color.lerp(navActive, other.navActive, t)!,
+      pill: Color.lerp(pill, other.pill, t)!,
+      onPill: Color.lerp(onPill, other.onPill, t)!,
+      cardShadows: BoxShadow.lerpList(cardShadows, other.cardShadows, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       onDanger: Color.lerp(onDanger, other.onDanger, t)!,
       star: Color.lerp(star, other.star, t)!,

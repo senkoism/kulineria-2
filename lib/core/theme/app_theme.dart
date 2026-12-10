@@ -13,6 +13,15 @@ class AppTheme {
   static const double radiusNav = 20;
   static const double radiusPill = 999;
 
+  static BoxDecoration cardDecoration(BuildContext context) {
+    final palette = AppColors.of(context);
+    return BoxDecoration(
+      color: palette.surface,
+      borderRadius: BorderRadius.circular(radiusCard),
+      boxShadow: palette.cardShadows,
+    );
+  }
+
   static ThemeData light() => _build(Brightness.light, AppPalette.light);
 
   static ThemeData dark() => _build(Brightness.dark, AppPalette.dark);
@@ -96,13 +105,12 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusCard),
-          side: BorderSide(color: p.line),
         ),
       ),
       dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: p.surface,
+        fillColor: p.soft,
         hintStyle: TextStyle(
           color: p.muted.withValues(alpha: 0.8),
           fontSize: 15,
@@ -113,15 +121,15 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: BorderSide(color: p.line, width: 1.5),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: BorderSide(color: p.line, width: 1.5),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: BorderSide(color: p.hi, width: 2),
+          borderSide: BorderSide(color: p.hi, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
@@ -136,31 +144,48 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: isDark ? p.hi : p.alt,
           foregroundColor: isDark ? p.onHi : p.onAlt,
-          minimumSize: const Size(0, 48),
+          shadowColor: p.alt.withValues(alpha: 0.75),
+          minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radiusMd),
-          ),
+          shape: const StadiumBorder(),
           textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+        ).copyWith(
+          elevation: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) return 0;
+            return 8;
+          }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: p.text,
-          side: BorderSide(color: p.line, width: 1.5),
-          minimumSize: const Size(0, 48),
+          side: BorderSide.none,
+          minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radiusMd),
-          ),
+          shape: const StadiumBorder(),
           textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+        ).copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered)) {
+              return Color.lerp(p.soft, p.text, 0.05);
+            }
+            return p.soft;
+          }),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: p.hi,
+          shape: const StadiumBorder(),
           textStyle: textTheme.labelLarge,
         ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(shape: const CircleBorder()),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        shape: CircleBorder(),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.text,
@@ -175,12 +200,14 @@ class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: BorderSide(color: p.muted, width: 2),
+        side: BorderSide.none,
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return p.alt;
-          return p.surface;
+          if (states.contains(WidgetState.selected)) {
+            return isDark ? p.hi : p.alt;
+          }
+          return p.line;
         }),
-        checkColor: WidgetStateProperty.all(p.onAlt),
+        checkColor: WidgetStateProperty.all(isDark ? p.onHi : p.onAlt),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.bg,
